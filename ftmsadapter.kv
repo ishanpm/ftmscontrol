@@ -1,0 +1,81 @@
+#:kivy 2.3.1
+
+<FTMSAdapterRoot>:
+    bike_value: root.client.instant_speed / max(0.001, root.target_speed)
+    controller_value: int(slider.value)
+    controller_axis: controller_axis_select.text
+    controller_axis_mode: controller_axis_mode_select.text
+    target_speed: root.to_float(target_speed_input.text, 1)
+    GridLayout:
+        cols: 2
+        GridLayout:
+            cols: 2
+            Label:
+                text: "Devices"
+            BoxLayout:
+                orientation: "vertical"
+                Button:
+                    text: "Scanning..." if root.client.is_scanning else "Scan"
+                    on_press: root.client.scan()
+                    disabled: root.client.is_scanning
+                Spinner:
+                    id: device_select
+                    text: ""
+                    text_autoupdate: True
+                    values: root.client.scan_results
+                    disabled: root.client.scan_results == 0
+            Label:
+                text: "Connect"
+            Button:
+                text: "Connecting..." if root.client.is_connecting else ("Disconnect" if root.client.client_ready else "Connect")
+                disabled: (device_select.text == "" and not root.client.client_ready) or root.client.is_connecting
+                on_press: root.on_connect_press(device_select.text)
+            Label:
+                text: "Status"
+            Label:
+                text: "connected" if root.client.client_ready else "not connected"
+            Label:
+                text: "Speed"
+            Label:
+                text: str(root.client.instant_speed)
+            Label:
+                text: "Cadence"
+            Label:
+                text: str(root.client.instant_cadence)
+            Label:
+                text: "Power"
+            Label:
+                text: str(root.client.instant_power)
+            Label:
+                text: "Target speed"
+            TextInput:
+                id: target_speed_input
+                text: "5"
+                input_filter: "float"
+        GridLayout:
+            cols: 2
+            Label:
+                text: "Axis"
+            Spinner:
+                id: controller_axis_select
+                text: "Y"
+                values: root.axis_choices.keys()
+                on_text: root.reset_controller()
+            Label:
+                text: "Mode"
+            Spinner:
+                id: controller_axis_mode_select
+                text: "Negative"
+                values: root.axis_modes
+                on_text: root.reset_controller()
+            Label:
+                text: "Slider"
+            Slider:
+                id: slider
+                min: 0
+                max: 32768
+                value: root.scale_bike_value(root.bike_value, root.controller_axis_mode)
+            Label:
+                text: "Value"
+            Label:
+                text: str(root.controller_value)
